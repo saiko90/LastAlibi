@@ -1,0 +1,292 @@
+"use client";
+
+import type { Conversation, ConversationEvent, ToolCall } from "@nuancelabs/js-sdk";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { getPlayerId } from "./game-store";
+
+export type Phase =
+  | "idle"
+  | "connecting"
+  | "queued"
+  | "preparing"
+  | "live"
+  | "ending"
+  | "ended"
+  | "offline"
+  | "error";
+
+export type RoomEvent =
+  | { kind: "confession"; code: string; at: number }
+  | { kind: "clue"; code: string; at: number }
+  | { kind: "note"; title?: string; text: string; at: number };
+
+type Options = {
+  caseId: string;
+  maxSeconds: number;
+  videoRef: React.RefObject<HTMLVideoElement | null>;
+  audioRef: React.RefObject<HTMLAudioElement | null>;
+  selfRef: React.RefObject<HTMLVideoElement | null>;
+};
+
+export function useInterrogation({ caseId, maxSeconds, videoRef, audioRef, selfRef }: Options) {
+  const conv = useRef<Conversation | null>(null);
+  const started = useRef(false); // session.started received
+  const presented = useRef(false); // avatar-presented received
+  const greeted = useRef(false);
+
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [queue, setQueue] = useState<{ position: number; eta: number | null } | null>(null);
+  const [avatarSpeaking, setAvatarSpeaking] = useState(false);
+  const [userSpeaking, setUserSpeaking] = useState(false);
+  const [micMuted, setMicMuted] = useState(false);
+  const [micSilent, setMicSilent] = useState(false);
+  const [serverSecondsLeft, setServerSecondsLeft] = useState<number | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const [events, setEvents] = useState<RoomEvent[]>([]);
+  const [avatarTrack, setAvatarTrack] = useState<MediaStreamTrack | null>(null);
+
+  const attachTracks = useCallback(() => {
+    const c = conv.current;
+    if (!c) return;
+    try {
+      if (videoRef.current) c.avatar.videoTrack?.attach(videoRef.current);
+      if (audioRef.current) c.avatar.audioTrack?.attach(audioRef.current);
+      setAvatarTrack(c.avatar.audioTrack?.mediaStreamTrack ?? null);
+    } catch {
+      /* avatar not there yet */
+    }
+    try {
+      if (selfRef.current) c.user.videoTrack?.attach(selfRef.current);
+    } catch {
+      /* no local video yet */
+    }
+  }, [videoRef, audioRef, selfRef]);
+
+  const maybeGreet = useCallback(() => {
+    const c = conv.current;
+    if (!c || greeted.current || !started.current || !presented.current) return;
+    greeted.current = true;
+    setPhase("live");
+    void c
+      .sendInterfaceEvent({
+        type: "response.create",
+        response: {
+          instructions:
+            "You have just been brought into the interrogation room and sat down. Greet the detective in one short, cocky line.",
+        },
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleTool = useCallback(async (call: ToolCall) => {
+    const c = conv.current;
+    const args = call.arguments ?? {};
+    const code = typeof args.code === "string" ? args.code : "";
+    const at = Date.now();
+    if (call.name === "log_confession" && code) {
+      setEvents((e) => (e.some((x) => x.kind === "confession" && x.code === code) ? e : [...e, { kind: "confession", code, at }]));
+    } else if (call.name === "reveal_clue" && code) {
+      setEvents((e) => (e.some((x) => x.kind === "clue" && x.code === code) ? e : [...e, { kind: "clue", code, at }]));
+    } else if (call.name === "show_note" && typeof args.text === "string") {
+      setEvents((e) => [...e, { kind: "note", text: String(args.text), title: typeof args.title === "string" ? args.title : undefined, at }]);
+    }
+    try {
+      await c?.sendToolResult(call.callId, { ok: true }, { reply: false });
+    } catch {
+      /* session may be ending */
+    }
+  }, []);
+
+  // Create the conversation once, client side only.
+  useEffect(() => {
+    let disposed = false;
+    const unsubs: Array<() => void> = [];
+
+    (async () => {
+      const sdk = await import("@nuancelabs/js-sdk");
+      if (disposed) return;
+      const c = sdk.createNuanceConversation({
+        token: async () => {
+          const res = await fetch("/api/nuance-token", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ caseId, playerId: getPlayerId() }),
+          });
+          if (res.status === 503) {
+            const body = await res.json().catch(() => ({}));
+            const err = new Error(body.message ?? "Live suspect not configured");
+            (err as Error & { offline?: boolean }).offline = true;
+            throw err;
+          }
+          if (!res.ok) throw new Error(`Could not open the interview (${res.status})`);
+          return (await res.json()).token as string;
+        },
+        maxSessionSeconds: maxSeconds + 45,
+        startOn: "full-quality",
+        videoCapture: { width: 640, height: 480 },
+      });
+      conv.current = c;
+
+      unsubs.push(
+        c.onChange((ev: ConversationEvent) => {
+          switch (ev.type) {
+            case "state-changed":
+              if (ev.state === "connecting") setPhase((p) => (p === "live" ? p : "connecting"));
+              if (ev.state === "queued") setPhase("queued");
+              if (ev.state === "failed") setPhase("error");
+              if (ev.state === "disconnected") setPhase((p) => (p === "error" || p === "offline" ? p : "ended"));
+              break;
+            case "queue-changed":
+              setQueue({ position: ev.position, eta: ev.estimatedWaitSeconds });
+              break;
+            case "avatar-preparing":
+              setPhase("preparing");
+              break;
+            case "tracks-changed":
+              attachTracks();
+              break;
+            case "avatar-presented":
+              presented.current = true;
+              attachTracks();
+              maybeGreet();
+              break;
+            case "speaking-changed":
+              if (ev.participant === "avatar") setAvatarSpeaking(ev.isSpeaking);
+              else setUserSpeaking(ev.isSpeaking);
+              break;
+            case "mic-silent-changed":
+              setMicSilent(ev.silent);
+              break;
+            case "time-remaining":
+              setServerSecondsLeft(ev.secondsRemaining);
+              break;
+            case "session-ended":
+              if (ev.reason === "policy-violation" || ev.reason === "age-check" || ev.reason === "refused") {
+                setMessage(ev.message ?? "The session was ended by the provider.");
+              }
+              setPhase((p) => (p === "error" || p === "offline" ? p : "ended"));
+              break;
+          }
+        }),
+      );
+
+      unsubs.push(
+        c.onInterfaceEvent((event) => {
+          if (event.type === "session.started") {
+            started.current = true;
+            maybeGreet();
+          }
+        }),
+      );
+
+      unsubs.push(c.onToolCall((call) => void handleTool(call)));
+    })();
+
+    return () => {
+      disposed = true;
+      unsubs.forEach((u) => u());
+      void conv.current?.disconnect().catch(() => {});
+      conv.current = null;
+    };
+  }, [caseId, maxSeconds, attachTracks, maybeGreet, handleTool]);
+
+  const start = useCallback(async () => {
+    const c = conv.current;
+    if (!c) return;
+    setMessage(null);
+    setPhase("connecting");
+    try {
+      await c.connect();
+    } catch (err) {
+      const e = err as Error & { offline?: boolean; status?: number; code?: string | null };
+      if (e.offline || e.message?.includes("not configured")) {
+        setPhase("offline");
+        setMessage("Rehearsal mode: the live suspect is not connected on this server yet.");
+      } else {
+        setPhase("error");
+        setMessage(e.message || "The suspect could not be brought in.");
+      }
+    }
+  }, []);
+
+  const presentEvidence = useCallback(async (inject: string) => {
+    const c = conv.current;
+    if (!c || !started.current) return false;
+    try {
+      await c.append("instructions", inject, { whileSpeaking: "revise" });
+      await c.sendInterfaceEvent({
+        type: "response.create",
+        response: { instructions: "React to the evidence the detective just slid across the table, in character, following your rules." },
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  }, []);
+
+  const ask = useCallback(async (text: string) => {
+    const c = conv.current;
+    if (!c || !started.current) return false;
+    try {
+      await c.sendInterfaceEvent({
+        type: "response.item.create",
+        item: { type: "message", role: "user", content: text },
+      });
+      await c.sendInterfaceEvent({ type: "response.create" });
+      return true;
+    } catch {
+      return false;
+    }
+  }, []);
+
+  const toggleMic = useCallback(async () => {
+    const c = conv.current;
+    if (!c) return;
+    try {
+      if (c.user.isMuted) await c.user.unmuteAudio();
+      else await c.user.muteAudio();
+      setMicMuted(c.user.isMuted);
+    } catch {
+      /* not connected */
+    }
+  }, []);
+
+  const finish = useCallback(async () => {
+    const c = conv.current;
+    if (!c || !started.current) {
+      setPhase((p) => (p === "offline" || p === "error" ? p : "ended"));
+      return;
+    }
+    setPhase("ending");
+    try {
+      await c.append("instructions", "Time is up: your lawyer has just walked into the room. The interview is over.");
+      await c.sendInterfaceEvent({
+        type: "response.create",
+        response: { instructions: "Your lawyer just arrived. End the scene in one short line, in character." },
+      });
+      await new Promise((r) => setTimeout(r, 5500));
+    } catch {
+      /* ignore */
+    }
+    await c.disconnect().catch(() => {});
+    setPhase("ended");
+  }, []);
+
+  return {
+    phase,
+    queue,
+    message,
+    events,
+    avatarSpeaking,
+    userSpeaking,
+    micMuted,
+    micSilent,
+    serverSecondsLeft,
+    avatarTrack,
+    start,
+    presentEvidence,
+    ask,
+    toggleMic,
+    finish,
+  };
+}
