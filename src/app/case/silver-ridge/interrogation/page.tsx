@@ -96,7 +96,7 @@ export default function Interrogation() {
 
       {/* Table */}
       <Table>
-        <div className="relative mx-auto flex h-full max-w-5xl items-end justify-center gap-[2.5vw] px-4 pb-[3vh]">
+        <div className="relative mx-auto flex h-full max-w-5xl items-end justify-center gap-[2vw] px-2 pb-[11vh] sm:gap-[2.5vw] sm:px-4 sm:pb-[3vh]">
           {c.evidence.map((ev, i) => (
             <EvidenceOnTable
               key={ev.id}
@@ -163,7 +163,7 @@ export default function Interrogation() {
       <Notebook open={notebook} onToggle={() => setNotebook((o) => !o)} onAsk={room.ask} live={room.phase === "live"} />
 
       {/* Controls */}
-      <div className="absolute bottom-4 right-4 z-40 flex items-center gap-2">
+      <div className="absolute inset-x-3 bottom-3 z-40 flex items-center justify-end gap-2 sm:inset-x-auto sm:bottom-4 sm:right-4">
         {room.phase === "live" && (
           <button
             onClick={room.toggleMic}
@@ -180,7 +180,7 @@ export default function Interrogation() {
             await room.finish();
             goVerdict();
           }}
-          className="border border-blood/60 bg-blood/90 px-4 py-2 font-display text-lg tracking-widest text-white"
+          className="border border-blood/60 bg-blood/90 px-3 py-2 font-display text-base tracking-widest text-white sm:px-4 sm:text-lg"
         >
           {room.phase === "ending" ? "LAWYER ARRIVING…" : "CALL IT → VERDICT"}
         </motion.button>
@@ -337,11 +337,11 @@ function EvidenceOnTable({
 }) {
   const rot = [-8, 5, -3, 7, -5][index % 5];
   const widths: Record<Evidence["kind"], string> = {
-    phone: "w-[9vh]",
-    text: "w-[12vh]",
-    receipt: "w-[10vh]",
-    report: "w-[14vh]",
-    statement: "w-[12vh]",
+    phone: "w-[13vw] sm:w-[9vh]",
+    text: "w-[17vw] sm:w-[12vh]",
+    receipt: "w-[14vw] sm:w-[10vh]",
+    report: "w-[19vw] sm:w-[14vh]",
+    statement: "w-[17vw] sm:w-[12vh]",
   };
   return (
     <motion.button
@@ -372,28 +372,28 @@ function Hud({ phase, secondsLeft, stress, speaking }: { phase: Phase; secondsLe
   const urgent = secondsLeft <= 60;
   const rec = phase === "live" || phase === "ending";
   return (
-    <div className="absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-4 p-4">
-      <div className="font-mono text-[11px] uppercase tracking-[0.25em] text-zinc-400">
+    <div className="absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-2 p-3 sm:gap-4 sm:p-4">
+      <div className="max-w-[30vw] font-mono text-[9px] uppercase tracking-[0.15em] text-zinc-400 sm:max-w-none sm:text-[11px] sm:tracking-[0.25em]">
         <p className="flex items-center gap-2">
           <motion.span
             animate={{ opacity: rec ? [1, 0.2, 1] : 0.3 }}
             transition={{ duration: 1.2, repeat: Infinity }}
             className={`inline-block h-2 w-2 rounded-full ${rec ? "bg-blood" : "bg-zinc-600"}`}
           />
-          {rec ? "REC · Interview room B" : phase === "offline" ? "Rehearsal · no live suspect" : "Standby"}
+          {rec ? "REC · Room B" : phase === "offline" ? "Rehearsal" : "Standby"}
         </p>
-        <p className="mt-1 text-zinc-600">Case #{c.number} · {c.suspect.name}</p>
+        <p className="mt-1 hidden text-zinc-600 sm:block">Case #{c.number} · {c.suspect.name}</p>
       </div>
 
       <div className="text-center">
-        <p className={`font-mono text-4xl font-semibold tabular-nums sm:text-5xl ${urgent ? "text-blood text-glow-red" : "text-lamp text-glow-amber"}`}>
+        <p className={`font-mono text-3xl font-semibold tabular-nums sm:text-5xl ${urgent ? "text-blood text-glow-red" : "text-lamp text-glow-amber"}`}>
           {mm}:{ss}
         </p>
-        <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-500">until his lawyer arrives</p>
+        <p className="font-mono text-[8px] uppercase tracking-[0.2em] text-zinc-500 sm:text-[10px] sm:tracking-[0.3em]">until his lawyer arrives</p>
       </div>
 
-      <div className="w-40 text-right">
-        <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-500">Suspect stress</p>
+      <div className="w-24 text-right sm:w-40">
+        <p className="font-mono text-[8px] uppercase tracking-[0.2em] text-zinc-500 sm:text-[10px] sm:tracking-[0.3em]">Stress</p>
         <Ecg stress={stress} speaking={speaking} />
         <div className="mt-1 h-1 w-full bg-white/10">
           <motion.div
@@ -521,11 +521,11 @@ function SelfCam({
   silent: boolean;
 }) {
   return (
-    <div className="absolute bottom-4 left-4 z-30 w-[150px] sm:w-[190px]">
+    <div className="absolute right-3 top-[13vh] z-30 w-[84px] sm:bottom-4 sm:left-4 sm:right-auto sm:top-auto sm:w-[190px]">
       <div className={`relative aspect-[4/3] overflow-hidden border ${speaking ? "border-mint/70" : "border-white/15"} bg-black`}>
         <video ref={selfRef} autoPlay playsInline muted className="h-full w-full -scale-x-100 object-cover grayscale [filter:grayscale(1)_contrast(1.2)]" />
         <div className="scanlines pointer-events-none absolute inset-0" />
-        <p className="absolute left-1.5 top-1 font-mono text-[9px] tracking-widest text-white/80">CAM 02 · DETECTIVE</p>
+        <p className="absolute left-1.5 top-1 font-mono text-[7px] tracking-widest text-white/80 sm:text-[9px]">CAM 02<span className="hidden sm:inline"> · DETECTIVE</span></p>
         <p className="absolute bottom-1 right-1.5 font-mono text-[9px] text-white/60">
           {muted ? "MIC MUTED" : silent ? "NO AUDIO?" : speaking ? "● SPEAKING" : ""}
         </p>
@@ -549,7 +549,7 @@ function Notebook({
     <>
       <button
         onClick={onToggle}
-        className="absolute left-4 top-[18vh] z-40 flex items-center gap-2 border border-white/15 bg-black/60 px-3 py-2 font-mono text-xs tracking-widest text-zinc-300 backdrop-blur hover:border-lamp/60 hover:text-lamp"
+        className="absolute left-3 top-[13vh] z-40 flex items-center gap-2 border border-white/15 bg-black/60 px-3 py-2 font-mono text-xs tracking-widest text-zinc-300 backdrop-blur hover:border-lamp/60 hover:text-lamp"
       >
         ✎ NOTEBOOK
       </button>
