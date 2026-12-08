@@ -56,7 +56,7 @@ export default function Briefing() {
             <div className="mt-6 grid grid-cols-2 gap-5">
               {[
                 { label: "VICTIM", who: c.victim, v: "old" as const, rot: -3, tag: "DECEASED" },
-                { label: "SUSPECT", who: c.suspect, v: "man" as const, rot: 2.5, tag: "IN CUSTODY" },
+                { label: "SUSPECT", who: c.suspect, v: "woman" as const, rot: 2.5, tag: "IN CUSTODY" },
               ].map((p, i) => (
                 <motion.div
                   key={p.label}
@@ -121,8 +121,8 @@ export default function Briefing() {
             </div>
 
             <p className="mt-6 font-type text-[13px] leading-snug text-black/70">
-              Speak out loud, in English. He can see and hear you. Slide evidence across the table to corner him.
-              You have <b>8 minutes</b> before his lawyer arrives.
+              Speak out loud, in English. She can see and hear you. Slide evidence across the table to corner her.
+              You have <b>8 minutes</b> before her lawyer arrives.
             </p>
           </div>
         </motion.div>

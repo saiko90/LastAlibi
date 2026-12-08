@@ -56,7 +56,7 @@ export function EvidenceArt({ ev, shown = false }: { ev: Evidence; shown?: boole
           <p>COLLECTOR, 18K</p>
           <p className="my-1 border-t border-dashed border-zinc-500" />
           <p className="flex justify-between font-semibold"><span>PAID</span><span>$6,000</span></p>
-          <p className="mt-2 font-type text-[10px] italic">J. Bonner</p>
+          <p className="mt-2 font-type text-[10px] italic">V. Lane</p>
           {stamp}
         </div>
       );

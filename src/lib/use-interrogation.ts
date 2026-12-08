@@ -2,7 +2,7 @@
 
 import type { Conversation, ConversationEvent, ToolCall } from "@nuancelabs/js-sdk";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getPlayerId } from "./game-store";
+import { getLastVerdict, getPlayerId } from "./game-store";
 
 export type Phase =
   | "idle"
@@ -110,7 +110,7 @@ export function useInterrogation({ caseId, maxSeconds, videoRef, audioRef, selfR
           const res = await fetch("/api/nuance-token", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ caseId, playerId: getPlayerId() }),
+            body: JSON.stringify({ caseId, playerId: getPlayerId(), lastVerdict: getLastVerdict() }),
           });
           if (res.status === 503) {
             const body = await res.json().catch(() => ({}));

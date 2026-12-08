@@ -9,7 +9,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Last Alibi — Interrogate an AI suspect",
   description:
-    "Sit across the table. Read his face. He's reading yours. A live interrogation game with an AI suspect.",
+    "Sit across the table. Read her face. She's reading yours. A live interrogation game with an AI suspect.",
 };
 
 export const viewport: Viewport = {

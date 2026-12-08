@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Dust, Lamp } from "@/components/atmosphere";
 import { silverRidge as c, type Verdict } from "@/lib/cases/silver-ridge";
-import { loadGame, type GameRecord } from "@/lib/game-store";
+import { loadGame, setLastVerdict, type GameRecord } from "@/lib/game-store";
 
 const TONE: Record<Verdict["tone"], { text: string; border: string; glow: string }> = {
   gold: { text: "text-gold", border: "border-gold", glow: "rgba(212,172,82,0.5)" },
@@ -48,7 +48,7 @@ export default function VerdictPage() {
       <div className="relative z-10 mx-auto max-w-4xl px-5 pb-24 pt-[16vh]">
         <p className="font-mono text-xs uppercase tracking-[0.35em] text-lamp">Case #{c.number} · Decision</p>
         <h1 className="mt-2 font-display text-6xl leading-none tracking-wide text-white sm:text-7xl">
-          {choice ? "The verdict" : "What do you charge him with?"}
+          {choice ? "The verdict" : "What do you charge her with?"}
         </h1>
 
         {game && (
@@ -69,7 +69,10 @@ export default function VerdictPage() {
                   transition={{ delay: 0.15 + i * 0.1 }}
                   whileHover={{ y: -6, rotate: 0, scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  onClick={() => setChoice(v)}
+                  onClick={() => {
+                    setChoice(v);
+                    setLastVerdict(v.id);
+                  }}
                   className="paper group p-5 text-left shadow-[0_20px_40px_rgba(0,0,0,0.6)]"
                 >
                   <p className="font-mono text-[10px] tracking-widest text-black/50">FORM 7 · CHARGE</p>

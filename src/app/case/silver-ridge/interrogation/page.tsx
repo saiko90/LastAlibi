@@ -240,7 +240,7 @@ function SuspectStage({
             transition={{ duration: 1.2 }}
             className="suspect-mask absolute inset-0 flex items-end justify-center"
           >
-            <Silhouette chart={false} className="h-[95%] opacity-70" />
+            <Silhouette variant="woman" chart={false} className="h-[95%] opacity-70" />
           </motion.div>
         )}
       </AnimatePresence>
@@ -389,7 +389,7 @@ function Hud({ phase, secondsLeft, stress, speaking }: { phase: Phase; secondsLe
         <p className={`font-mono text-3xl font-semibold tabular-nums sm:text-5xl ${urgent ? "text-blood text-glow-red" : "text-lamp text-glow-amber"}`}>
           {mm}:{ss}
         </p>
-        <p className="font-mono text-[8px] uppercase tracking-[0.2em] text-zinc-500 sm:text-[10px] sm:tracking-[0.3em]">until his lawyer arrives</p>
+        <p className="font-mono text-[8px] uppercase tracking-[0.2em] text-zinc-500 sm:text-[10px] sm:tracking-[0.3em]">until her lawyer arrives</p>
       </div>
 
       <div className="w-24 text-right sm:w-40">
@@ -623,10 +623,10 @@ function StartOverlay({
               <>
                 <p className="font-mono text-xs uppercase tracking-[0.35em] text-lamp">Interview room B</p>
                 <h2 className="mt-3 font-display text-6xl leading-none tracking-wide text-white">
-                  He&apos;s waiting.
+                  She&apos;s waiting.
                 </h2>
                 <p className="mt-4 font-type text-zinc-300">
-                  Allow your camera and microphone. Talk to him in English. Click evidence on the table to slide it across.
+                  Allow your camera and microphone. Talk to her in English. Click evidence on the table to slide it across.
                 </p>
                 <motion.button
                   whileHover={{ scale: 1.05 }}
@@ -668,7 +668,7 @@ function StartOverlay({
               <>
                 <p className="font-mono text-xs uppercase tracking-[0.35em] text-lamp">Interview over</p>
                 <p className="mt-4 font-type text-lg text-zinc-200">
-                  {message ?? "His lawyer is here. Time to decide."}
+                  {message ?? "Her lawyer is here. Time to decide."}
                 </p>
                 <motion.button
                   whileHover={{ scale: 1.05 }}

@@ -12,8 +12,8 @@ const TITLE = "LAST ALIBI".split("");
 
 const STEPS = [
   { n: "01", t: "Read the file", d: "Facts, a victim, a suspect. Five pieces of evidence on your side of the table." },
-  { n: "02", t: "Face him. Live.", d: "Talk out loud. He sees you, hears you, lies to you — and cracks only under proof." },
-  { n: "03", t: "Name the truth", d: "Charge him, or don't. One verdict is right. One sends an innocent man to prison." },
+  { n: "02", t: "Face her. Live.", d: "Talk out loud. She sees you, hears you, lies to you — and cracks only under proof." },
+  { n: "03", t: "Name the truth", d: "Charge her, or don't. One verdict is right. One sends an innocent woman to prison." },
 ];
 
 export default function Home() {
@@ -63,7 +63,7 @@ export default function Home() {
           transition={{ delay: 1.4, duration: 1 }}
           className="mt-4 max-w-xl font-type text-lg text-zinc-300 sm:text-xl"
         >
-          You read his face. <span className="text-lamp">He&apos;s reading yours.</span>
+          You read her face. <span className="text-lamp">She&apos;s reading yours.</span>
         </motion.p>
 
         {/* Case folder */}

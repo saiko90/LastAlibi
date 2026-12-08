@@ -4,7 +4,7 @@ export function Silhouette({
   className = "",
   chart = true,
 }: {
-  variant?: "man" | "old";
+  variant?: "man" | "old" | "woman";
   className?: string;
   chart?: boolean;
 }) {
@@ -27,7 +27,13 @@ export function Silhouette({
         </g>
       ))}
       <g fill="#07080a">
-        {variant === "old" ? (
+        {variant === "woman" ? (
+          <>
+            <path d="M30 70 C26 30 50 20 60 20 C74 20 96 30 90 72 C92 92 86 104 80 110 L40 110 C34 104 28 92 30 70 Z" fill="#14171b" />
+            <path d="M40 54 C40 34 80 32 80 54 C81 64 78 76 72 82 C67 88 53 88 48 82 C42 76 39 64 40 54 Z" />
+            <path d="M14 140 C18 108 38 96 60 96 C82 96 102 108 106 140 Z" />
+          </>
+        ) : variant === "old" ? (
           <>
             <ellipse cx="60" cy="58" rx="22" ry="27" />
             <path d="M14 140 C18 104 38 92 60 92 C82 92 102 104 106 140 Z" />

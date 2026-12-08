@@ -1,4 +1,5 @@
 import {
+  HISTORY_LINES,
   silverRidgePrompt,
   silverRidgeToolInstructions,
   silverRidgeTools,
@@ -6,7 +7,7 @@ import {
 
 const CASES = {
   "silver-ridge": {
-    persona: "sam",
+    persona: "mira",
     prompt: silverRidgePrompt,
     instructions: silverRidgeToolInstructions,
     tools: silverRidgeTools,
@@ -24,7 +25,7 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: { caseId?: string; playerId?: string } = {};
+  let body: { caseId?: string; playerId?: string; lastVerdict?: string } = {};
   try {
     body = await request.json();
   } catch {
@@ -43,11 +44,17 @@ export async function POST(request: Request) {
       ? body.playerId
       : `anon-${crypto.randomUUID()}`;
 
+  const history =
+    typeof body.lastVerdict === "string" && body.lastVerdict in HISTORY_LINES
+      ? HISTORY_LINES[body.lastVerdict]
+      : HISTORY_LINES.none;
+  const systemPrompt = config.prompt.replace("{{HISTORY}}", history);
+
   const payload = {
     interface: "nuance_live",
     personality: {
       persona_id: config.persona,
-      system_prompt: config.prompt,
+      system_prompt: systemPrompt,
     },
     interface_setup: {
       delegation: {

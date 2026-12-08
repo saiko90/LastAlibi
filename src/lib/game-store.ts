@@ -58,3 +58,19 @@ export function setConsent() {
     /* ignore */
   }
 }
+
+export function getLastVerdict(): string | null {
+  try {
+    return localStorage.getItem("lastalibi:lastVerdict");
+  } catch {
+    return null;
+  }
+}
+
+export function setLastVerdict(verdict: string) {
+  try {
+    localStorage.setItem("lastalibi:lastVerdict", verdict);
+  } catch {
+    /* ignore */
+  }
+}
