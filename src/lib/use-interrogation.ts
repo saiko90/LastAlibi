@@ -15,6 +15,8 @@ export type Phase =
   | "offline"
   | "error";
 
+export type TranscriptLine = { who: "detective" | "suspect" | "system"; text: string; at: number };
+
 export type RoomEvent =
   | { kind: "confession"; code: string; at: number }
   | { kind: "clue"; code: string; at: number }
@@ -43,6 +45,19 @@ export function useInterrogation({ caseId, maxSeconds, videoRef, audioRef, selfR
   const [serverSecondsLeft, setServerSecondsLeft] = useState<number | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [events, setEvents] = useState<RoomEvent[]>([]);
+  const transcript = useRef<TranscriptLine[]>([]);
+  const buffers = useRef<{ detective: string; suspect: string }>({ detective: "", suspect: "" });
+  const eventTypes = useRef<Set<string>>(new Set());
+
+  const flush = useCallback((who: "detective" | "suspect", finalText?: string) => {
+    const text = (finalText ?? buffers.current[who]).trim();
+    buffers.current[who] = "";
+    if (text) transcript.current.push({ who, text, at: Date.now() });
+  }, []);
+
+  const note = useCallback((text: string) => {
+    transcript.current.push({ who: "system", text, at: Date.now() });
+  }, []);
   const [avatarTrack, setAvatarTrack] = useState<MediaStreamTrack | null>(null);
 
   const attachTracks = useCallback(() => {
@@ -172,7 +187,20 @@ export function useInterrogation({ caseId, maxSeconds, videoRef, audioRef, selfR
 
       unsubs.push(
         c.onInterfaceEvent((event) => {
-          if (event.type === "session.started") {
+          const type = String(event.type ?? "");
+          eventTypes.current.add(type);
+          if (type.includes("transcript")) {
+            const who = type.includes("input") || type.includes("user") ? "detective" : "suspect";
+            const other = who === "detective" ? "suspect" : "detective";
+            if (buffers.current[other]) flush(other);
+            if (type.endsWith(".delta") && event.delta != null) {
+              buffers.current[who] += String(event.delta);
+            } else if (type.endsWith(".done") || type.endsWith(".completed")) {
+              const t = typeof event.transcript === "string" ? event.transcript : typeof event.text === "string" ? event.text : undefined;
+              flush(who, t);
+            }
+          }
+          if (type === "session.started") {
             started.current = true;
             maybeGreet();
           }
@@ -188,7 +216,7 @@ export function useInterrogation({ caseId, maxSeconds, videoRef, audioRef, selfR
       void conv.current?.disconnect().catch(() => {});
       conv.current = null;
     };
-  }, [caseId, maxSeconds, attachTracks, maybeGreet, handleTool]);
+  }, [caseId, maxSeconds, attachTracks, maybeGreet, handleTool, flush]);
 
   const start = useCallback(async () => {
     const c = conv.current;
@@ -209,9 +237,10 @@ export function useInterrogation({ caseId, maxSeconds, videoRef, audioRef, selfR
     }
   }, []);
 
-  const presentEvidence = useCallback(async (inject: string) => {
+  const presentEvidence = useCallback(async (inject: string, label?: string) => {
     const c = conv.current;
     if (!c || !started.current) return false;
+    note(`[Evidence shown] ${label ?? inject.slice(0, 80)}`);
     try {
       await c.append("instructions", inject, { whileSpeaking: "revise" });
       await c.sendInterfaceEvent({
@@ -222,11 +251,12 @@ export function useInterrogation({ caseId, maxSeconds, videoRef, audioRef, selfR
     } catch {
       return false;
     }
-  }, []);
+  }, [note]);
 
   const ask = useCallback(async (text: string) => {
     const c = conv.current;
     if (!c || !started.current) return false;
+    note(`[Asked from notebook] ${text}`);
     try {
       await c.sendInterfaceEvent({
         type: "response.item.create",
@@ -237,7 +267,7 @@ export function useInterrogation({ caseId, maxSeconds, videoRef, audioRef, selfR
     } catch {
       return false;
     }
-  }, []);
+  }, [note]);
 
   const toggleMic = useCallback(async () => {
     const c = conv.current;
@@ -272,7 +302,14 @@ export function useInterrogation({ caseId, maxSeconds, videoRef, audioRef, selfR
     setPhase("ended");
   }, []);
 
+  const getTranscript = useCallback(() => {
+    flush("detective");
+    flush("suspect");
+    return { lines: [...transcript.current], eventTypes: [...eventTypes.current] };
+  }, [flush]);
+
   return {
+    getTranscript,
     phase,
     queue,
     message,

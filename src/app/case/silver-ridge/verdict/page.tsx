@@ -159,6 +159,34 @@ export default function VerdictPage() {
                 </ol>
               </motion.section>
 
+              {game?.transcript && game.transcript.length > 0 && (
+                <details className="mx-auto mt-12 max-w-2xl border border-white/10 bg-black/50 p-4">
+                  <summary className="cursor-pointer font-mono text-xs uppercase tracking-[0.3em] text-zinc-400 hover:text-lamp">
+                    Interview transcript ({game.transcript.length} lines)
+                  </summary>
+                  <div className="mt-4 max-h-[50vh] space-y-2 overflow-y-auto pr-2">
+                    {game.transcript.map((l, i) => (
+                      <p key={i} className="font-type text-[14px] leading-snug">
+                        <span className={`mr-2 font-mono text-[10px] tracking-widest ${l.who === "suspect" ? "text-blood" : l.who === "detective" ? "text-mint" : "text-zinc-500"}`}>
+                          {l.who === "suspect" ? "VERA" : l.who === "detective" ? "YOU" : "·"}
+                        </span>
+                        <span className={l.who === "system" ? "text-zinc-500" : "text-zinc-200"}>{l.text}</span>
+                      </p>
+                    ))}
+                  </div>
+                  <button
+                    onClick={() =>
+                      navigator.clipboard?.writeText(
+                        game.transcript!.map((l) => `${l.who === "suspect" ? "VERA" : l.who === "detective" ? "DETECTIVE" : "·"}: ${l.text}`).join("\n"),
+                      )
+                    }
+                    className="mt-4 border border-white/20 px-3 py-1.5 font-mono text-[10px] tracking-widest text-zinc-300 hover:border-lamp hover:text-lamp"
+                  >
+                    COPY TRANSCRIPT
+                  </button>
+                </details>
+              )}
+
               <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
                 <button onClick={share} className="bg-lamp px-6 py-3 font-display text-xl tracking-widest text-black">
                   {copied ? "COPIED ✓" : "SHARE YOUR RESULT"}

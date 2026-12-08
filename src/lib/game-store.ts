@@ -5,6 +5,7 @@ export type GameRecord = {
   startedAt: number;
   endedAt?: number;
   evidenceShown: string[];
+  transcript?: { who: string; text: string; at: number }[];
   confessions: string[];
   clues: string[];
   secondsLeft?: number;

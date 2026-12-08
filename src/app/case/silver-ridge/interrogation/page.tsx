@@ -65,7 +65,17 @@ export default function Interrogation() {
   }, [clues.length]);
 
   const goVerdict = () => {
+    const t = room.getTranscript();
+    if (t.lines.length) {
+      void fetch("/api/transcript", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ caseId: c.id, lines: t.lines, eventTypes: t.eventTypes, confessions, clues, evidenceShown: shown }),
+        keepalive: true,
+      }).catch(() => {});
+    }
     saveGame({
+      transcript: t.lines,
       caseId: c.id,
       startedAt: startedAt.current,
       endedAt: Date.now(),
@@ -93,7 +103,7 @@ export default function Interrogation() {
     setFlying(ev.id);
     setTimeout(() => setFlying(null), 1100);
     if (!shown.includes(ev.id)) setShown((s) => [...s, ev.id]);
-    await room.presentEvidence(ev.inject);
+    await room.presentEvidence(ev.inject, `${ev.code} ${ev.title}`);
   };
 
   const stress = Math.min(100, 18 + confessions.length * 18 + shown.length * 6 + (room.avatarSpeaking ? 4 : 0));

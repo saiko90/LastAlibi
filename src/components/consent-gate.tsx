@@ -93,7 +93,7 @@ export function ConsentGate({
 
             <p className="mt-5 font-mono text-[11px] leading-relaxed text-black/55">
               Live interviews run on the Nuance Labs Nuplex beta. Not available in every US state. Sessions may be
-              recorded by the provider for safety.
+              recorded by the provider for safety. The interview transcript is kept to improve the game.
             </p>
 
             <div className="mt-6 flex items-center justify-between gap-3">
