@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import { Dust, Lamp } from "@/components/atmosphere";
 import { silverRidge as c, type Verdict } from "@/lib/cases/silver-ridge";
 import { loadGame, setLastVerdict, type GameRecord } from "@/lib/game-store";
+import { useSoundScene } from "@/components/sound-toggle";
+import { sound } from "@/lib/sound";
 
 const TONE: Record<Verdict["tone"], { text: string; border: string; glow: string }> = {
   gold: { text: "text-gold", border: "border-gold", glow: "rgba(212,172,82,0.5)" },
@@ -18,6 +20,7 @@ export default function VerdictPage() {
   const [game, setGame] = useState<GameRecord | null>(null);
   const [choice, setChoice] = useState<Verdict | null>(null);
   const [copied, setCopied] = useState(false);
+  useSoundScene("verdict");
 
   useEffect(() => {
     setGame(loadGame(c.id));
@@ -71,6 +74,7 @@ export default function VerdictPage() {
                   whileTap={{ scale: 0.98 }}
                   onClick={() => {
                     setChoice(v);
+                    sound().stamp(0.3);
                     setLastVerdict(v.id);
                   }}
                   className="paper group p-5 text-left shadow-[0_20px_40px_rgba(0,0,0,0.6)]"

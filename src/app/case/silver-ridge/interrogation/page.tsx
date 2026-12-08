@@ -9,6 +9,8 @@ import { Silhouette } from "@/components/portraits";
 import { silverRidge as c, type Evidence } from "@/lib/cases/silver-ridge";
 import { hasConsent, saveGame } from "@/lib/game-store";
 import { useInterrogation, type Phase } from "@/lib/use-interrogation";
+import { SoundToggle, useSoundScene } from "@/components/sound-toggle";
+import { sound } from "@/lib/sound";
 
 const CLUE_LABELS: Record<string, string> = {
   white_van: "White van on the road, lights off",
@@ -29,6 +31,7 @@ export default function Interrogation() {
   const [notebook, setNotebook] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(c.durationSeconds);
   const startedAt = useRef(0);
+  useSoundScene("room");
 
   useEffect(() => {
     if (!hasConsent()) router.replace("/");
@@ -43,11 +46,23 @@ export default function Interrogation() {
     return () => clearInterval(t);
   }, [running]);
 
+  // last 10 seconds: clock ticks
+  useEffect(() => {
+    if (running && secondsLeft > 0 && secondsLeft <= 10) sound().tick();
+  }, [secondsLeft, running]);
+
   const confessions = useMemo(
     () => room.events.filter((e) => e.kind === "confession").map((e) => e.code),
     [room.events],
   );
   const clues = useMemo(() => room.events.filter((e) => e.kind === "clue").map((e) => e.code), [room.events]);
+
+  useEffect(() => {
+    if (confessions.length) sound().stamp();
+  }, [confessions.length]);
+  useEffect(() => {
+    if (clues.length) sound().paper();
+  }, [clues.length]);
 
   const goVerdict = () => {
     saveGame({
@@ -74,6 +89,7 @@ export default function Interrogation() {
 
   const slide = async (ev: Evidence) => {
     setSelected(null);
+    sound().slide();
     setFlying(ev.id);
     setTimeout(() => setFlying(null), 1100);
     if (!shown.includes(ev.id)) setShown((s) => [...s, ev.id]);
@@ -105,7 +121,10 @@ export default function Interrogation() {
               shown={shown.includes(ev.id)}
               flying={flying === ev.id}
               active={selected?.id === ev.id}
-              onPick={() => setSelected(selected?.id === ev.id ? null : ev)}
+              onPick={() => {
+                sound().paper();
+                setSelected(selected?.id === ev.id ? null : ev);
+              }}
             />
           ))}
         </div>
@@ -164,6 +183,7 @@ export default function Interrogation() {
 
       {/* Controls */}
       <div className="absolute inset-x-3 bottom-3 z-40 flex items-center justify-end gap-2 sm:inset-x-auto sm:bottom-4 sm:right-4">
+        <SoundToggle />
         {room.phase === "live" && (
           <button
             onClick={room.toggleMic}

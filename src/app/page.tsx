@@ -7,6 +7,9 @@ import { Dust, Lamp, Rain } from "@/components/atmosphere";
 import { ConsentGate } from "@/components/consent-gate";
 import { hasConsent, setConsent } from "@/lib/game-store";
 import { silverRidge } from "@/lib/cases/silver-ridge";
+import { useSoundScene } from "@/components/sound-toggle";
+import { sound } from "@/lib/sound";
+import { useEffect } from "react";
 
 const TITLE = "LAST ALIBI".split("");
 
@@ -19,6 +22,23 @@ const STEPS = [
 export default function Home() {
   const router = useRouter();
   const [gate, setGate] = useState(false);
+  useSoundScene("street");
+
+  // neon title crackle, in sync with .neon-flicker (5 s: dips at 20%, 24%, 55%)
+  useEffect(() => {
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const cycle = () => {
+      timers.push(setTimeout(() => sound().flicker(1), 1000));
+      timers.push(setTimeout(() => sound().flicker(0.7), 1200));
+      timers.push(setTimeout(() => sound().flicker(0.9), 2750));
+    };
+    cycle();
+    const iv = setInterval(cycle, 5000);
+    return () => {
+      clearInterval(iv);
+      timers.forEach(clearTimeout);
+    };
+  }, []);
 
   const enter = () => {
     if (hasConsent()) router.push(`/case/${silverRidge.id}`);
@@ -68,7 +88,10 @@ export default function Home() {
 
         {/* Case folder */}
         <motion.button
-          onClick={enter}
+          onClick={() => {
+            sound().paper();
+            enter();
+          }}
           initial={{ opacity: 0, y: 60, rotate: -6 }}
           animate={{ opacity: 1, y: 0, rotate: -2.5 }}
           transition={{ delay: 1.8, type: "spring", stiffness: 90, damping: 14 }}

@@ -1,9 +1,24 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { sound } from "@/lib/sound";
 
 /** A hanging interrogation lamp with a warm light cone. */
 export function Lamp({ className = "" }: { className?: string }) {
+  // crackle in sync with the CSS .flicker cycle (6 s: dips at 42% and 78-80%)
+  useEffect(() => {
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const cycle = () => {
+      timers.push(setTimeout(() => sound().flicker(0.45), 2520));
+      timers.push(setTimeout(() => sound().flicker(0.6), 4680));
+    };
+    cycle();
+    const iv = setInterval(cycle, 6000);
+    return () => {
+      clearInterval(iv);
+      timers.forEach(clearTimeout);
+    };
+  }, []);
   return (
     <div className={`pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 ${className}`}>
       <div className="swing flex flex-col items-center">

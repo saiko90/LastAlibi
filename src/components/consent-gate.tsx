@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
+import { sound } from "@/lib/sound";
 
 const RULES = [
   { k: "18+", t: "I am 18 or older." },
@@ -51,7 +52,10 @@ export function ConsentGate({
                 <li key={r.k}>
                   <button
                     type="button"
-                    onClick={() => setChecked((c) => c.map((v, j) => (j === i ? !v : v)))}
+                    onClick={() => {
+                      sound().click();
+                      setChecked((c) => c.map((v, j) => (j === i ? !v : v)));
+                    }}
                     className="group flex w-full items-start gap-3 text-left"
                   >
                     <span className="relative mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center border-2 border-black/70">

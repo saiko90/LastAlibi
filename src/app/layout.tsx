@@ -5,6 +5,7 @@ import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/600.css";
 import "@fontsource-variable/inter";
 import "./globals.css";
+import { GlobalSoundToggle } from "@/components/sound-toggle";
 
 export const metadata: Metadata = {
   title: "Last Alibi — Interrogate an AI suspect",
@@ -19,7 +20,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="h-full">
-      <body className="grain min-h-full overflow-x-hidden bg-ink">{children}</body>
+      <body className="grain min-h-full overflow-x-hidden bg-ink">
+        {children}
+        <GlobalSoundToggle />
+      </body>
     </html>
   );
 }

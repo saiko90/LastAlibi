@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { sound } from "@/lib/sound";
 
 export function Typewriter({
   text,
@@ -9,6 +10,7 @@ export function Typewriter({
   className = "",
   caret = false,
   onDone,
+  sfx = false,
 }: {
   text: string;
   speed?: number;
@@ -16,6 +18,7 @@ export function Typewriter({
   className?: string;
   caret?: boolean;
   onDone?: () => void;
+  sfx?: boolean;
 }) {
   const [n, setN] = useState(0);
 
@@ -25,6 +28,7 @@ export function Typewriter({
     const start = setTimeout(function step() {
       i += 1;
       setN(i);
+      if (sfx && text[i - 1] !== " ") sound().type();
       if (i < text.length) timer = setTimeout(step, speed + (text[i - 1] === "." ? speed * 6 : 0));
       else onDone?.();
     }, delay);

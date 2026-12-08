@@ -10,13 +10,19 @@ import { Silhouette } from "@/components/portraits";
 import { Typewriter } from "@/components/typewriter";
 import { silverRidge as c } from "@/lib/cases/silver-ridge";
 import { hasConsent } from "@/lib/game-store";
+import { useSoundScene } from "@/components/sound-toggle";
+import { sound } from "@/lib/sound";
 
 export default function Briefing() {
   const router = useRouter();
   const [ready, setReady] = useState(false);
 
+  useSoundScene("briefing");
   useEffect(() => {
     if (!hasConsent()) router.replace("/");
+    sound().paper();
+    const t = setTimeout(() => sound().stamp(), 1500);
+    return () => clearTimeout(t);
   }, [router]);
 
   return (
@@ -96,7 +102,7 @@ export default function Briefing() {
               {c.facts.map((f, i) => (
                 <li key={f} className="flex gap-3">
                   <span className="font-mono text-xs text-blood">{String(i + 1).padStart(2, "0")}</span>
-                  <Typewriter text={f} delay={900 + i * 900} speed={16} onDone={i === c.facts.length - 1 ? () => setReady(true) : undefined} />
+                  <Typewriter sfx text={f} delay={900 + i * 900} speed={16} onDone={i === c.facts.length - 1 ? () => setReady(true) : undefined} />
                 </li>
               ))}
             </ul>
@@ -135,7 +141,10 @@ export default function Briefing() {
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.97 }}
-            onClick={() => router.push(`/case/${c.id}/interrogation`)}
+            onClick={() => {
+              sound().stamp();
+              router.push(`/case/${c.id}/interrogation`);
+            }}
             className={`relative bg-blood px-10 py-4 font-display text-3xl tracking-[0.2em] text-white shadow-[0_0_60px_rgba(215,54,42,0.45)] ${ready ? "alarm" : ""}`}
           >
             BRING IN THE SUSPECT
