@@ -55,6 +55,7 @@ export const silverRidge = {
     "Vera has a record: fraud, 2021. An anonymous source says she has gambling debts.",
     "A collector's gold watch is missing from the cabin.",
     "Saturday night, the Avalanche lost 4–1 to Dallas.",
+    "A neighbor saw Henry wearing his gold watch on Saturday at 4 PM.",
   ],
   evidence: [
     {
@@ -66,7 +67,7 @@ export const silverRidge = {
       line: "I'm showing you your phone records. Your phone was near the cabin from 9:05 to 9:50 PM.",
       lineFr: "Relevé téléphone : vous étiez près du chalet de 21h05 à 21h50.",
       inject:
-        "The detective slides a printout across the table: cell tower records showing YOUR phone connected to the tower next to your uncle's cabin on Saturday from 9:05 PM to 9:50 PM. This is real evidence. React to it now, in character, following your rules.",
+        "The detective slides a printout across the table: cell tower records showing YOUR phone connected to the tower next to your uncle's cabin on Saturday from 9:05 PM to 9:50 PM. React in character, strictly following your HOW YOU BREAK rules (use your cover story unless the condition to admit is already met).",
     },
     {
       id: "text",
@@ -77,7 +78,7 @@ export const silverRidge = {
       line: "Here's a text you sent him on Friday: \"If you don't help me, I'm dead.\" What did you mean?",
       lineFr: "SMS de vendredi : « Si tu m'aides pas, je suis mort. » Ce qui voulait dire ?",
       inject:
-        "The detective shows you a phone screenshot: a text YOU sent your uncle on Friday at 11:42 PM: \"If you don't help me, I'm dead.\" This is real evidence. React to it now, in character, following your rules.",
+        "The detective shows you a phone screenshot: a text YOU sent your uncle on Friday at 11:42 PM: \"If you don't help me, I'm dead.\" React in character, strictly following your HOW YOU BREAK rules (use your cover story unless the condition to admit is already met).",
     },
     {
       id: "receipt",
@@ -88,7 +89,7 @@ export const silverRidge = {
       line: "This is a receipt from a pawn shop in Denver. A gold watch, six thousand dollars. In your name.",
       lineFr: "Reçu d'un prêteur sur gages à Denver : montre en or, 6'000 $, à votre nom.",
       inject:
-        "The detective drops a receipt on the table: Mile High Pawn, Denver, Monday. One collector's gold watch, $6,000, signed Vera Lane, with a copy of your driver's license. This is real evidence. React to it now, in character, following your rules.",
+        "The detective drops a receipt on the table: Mile High Pawn, Denver, Monday. One collector's gold watch, $6,000, signed Vera Lane, with a copy of your driver's license. React in character, strictly following your HOW YOU BREAK rules (use your cover story unless the condition to admit is already met).",
     },
     {
       id: "report",
@@ -99,7 +100,7 @@ export const silverRidge = {
       line: "The coroner's report says he died between 10:15 and 11 PM.",
       lineFr: "Le légiste dit qu'il est mort entre 22h15 et 23h.",
       inject:
-        "The detective opens a folder: the coroner's report. Time of death: Saturday between 10:15 PM and 11:00 PM. React to it now, in character, following your rules.",
+        "The detective opens a folder: the coroner's report. Time of death: Saturday between 10:15 PM and 11:00 PM. React in character, strictly following your rules. If you have already admitted leaving at 9:45 PM, point out that he died after you left.",
     },
     {
       id: "statement",
@@ -110,7 +111,7 @@ export const silverRidge = {
       line: "A neighbor saw a white van near the cabin around 10:30 PM.",
       lineFr: "Un voisin a vu une camionnette blanche près du chalet vers 22h30.",
       inject:
-        "The detective reads a witness statement: a neighbor saw a white van parked near your uncle's cabin around 10:30 PM on Saturday. React to it now, in character, following your rules.",
+        "The detective reads a witness statement: a neighbor saw a white van parked near your uncle's cabin around 10:30 PM on Saturday. React in character, strictly following your HOW YOU BREAK rules.",
     },
   ] satisfies Evidence[],
   questions: [
@@ -120,6 +121,8 @@ export const silverRidge = {
     { en: "Did your uncle own a gold watch?", fr: "Votre oncle avait-il une montre en or ?" },
     { en: "Who won the game on Saturday? What was the score?", fr: "Qui a gagné le match samedi ? Quel score ?" },
     { en: "Wrong. They lost four to one against Dallas. You didn't watch that game.", fr: "Faux. Ils ont perdu 4-1 contre Dallas. Vous n'avez pas regardé ce match." },
+    { en: "A gift? A neighbor saw Henry wearing that watch on Saturday at 4 PM.", fr: "Un cadeau ? Un voisin a vu Henry porter cette montre samedi à 16h." },
+    { en: "Why did you need six thousand dollars so badly?", fr: "Pourquoi aviez-vous autant besoin de 6'000 dollars ?" },
     { en: "Are you sure about that?", fr: "Vous êtes sûr de ça ?" },
     { en: "Lying makes you look guilty. Tell me the truth.", fr: "Mentir vous rend suspect. Dites-moi la vérité." },
     { en: "What time exactly did you leave the cabin?", fr: "À quelle heure exactement êtes-vous parti ?" },

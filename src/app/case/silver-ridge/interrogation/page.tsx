@@ -40,6 +40,8 @@ export default function Interrogation() {
   const [selected, setSelected] = useState<Evidence | null>(null);
   const [flying, setFlying] = useState<string | null>(null);
   const [notebook, setNotebook] = useState(false);
+  // one piece of evidence at a time: wait for her answer
+  const [cooling, setCooling] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(duration);
 
   useEffect(() => {
@@ -117,6 +119,8 @@ export default function Interrogation() {
   const slide = async (ev: Evidence) => {
     setSelected(null);
     sound().slide();
+    setCooling(true);
+    setTimeout(() => setCooling(false), 7000);
     setFlying(ev.id);
     setTimeout(() => setFlying(null), 1100);
     if (!shown.includes(ev.id)) setShown((s) => [...s, ev.id]);
@@ -140,6 +144,18 @@ export default function Interrogation() {
       {/* Table */}
       <Table>
         <div className="relative mx-auto flex h-full max-w-5xl items-end justify-center gap-[2vw] px-2 pb-[11vh] sm:gap-[2.5vw] sm:px-4 sm:pb-[3vh]">
+          <AnimatePresence>
+            {(cooling || (room.phase === "live" && room.avatarSpeaking)) && (
+              <motion.p
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                className="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.3em] text-lamp/80"
+              >
+                Let her answer…
+              </motion.p>
+            )}
+          </AnimatePresence>
           {c.evidence.map((ev, i) => (
             <EvidenceOnTable
               key={ev.id}
@@ -148,6 +164,7 @@ export default function Interrogation() {
               shown={shown.includes(ev.id)}
               flying={flying === ev.id}
               active={selected?.id === ev.id}
+              locked={cooling || (room.phase === "live" && room.avatarSpeaking)}
               onPick={() => {
                 sound().paper();
                 setSelected(selected?.id === ev.id ? null : ev);
@@ -195,8 +212,9 @@ export default function Interrogation() {
               <motion.button
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
+                disabled={cooling || (room.phase === "live" && room.avatarSpeaking)}
                 onClick={() => slide(selected)}
-                className="bg-lamp px-5 py-2 font-display text-xl tracking-widest text-black"
+                className="bg-lamp px-5 py-2 font-display text-xl tracking-widest text-black disabled:opacity-40"
               >
                 SLIDE IT ACROSS →
               </motion.button>
@@ -379,6 +397,7 @@ function EvidenceOnTable({
   shown,
   flying,
   active,
+  locked,
   onPick,
 }: {
   ev: Evidence;
@@ -386,6 +405,7 @@ function EvidenceOnTable({
   shown: boolean;
   flying: boolean;
   active: boolean;
+  locked: boolean;
   onPick: () => void;
 }) {
   const rot = [-8, 5, -3, 7, -5][index % 5];
@@ -399,6 +419,7 @@ function EvidenceOnTable({
   return (
     <motion.button
       onClick={onPick}
+      disabled={locked && !active}
       initial={{ opacity: 0, y: 80, rotate: rot * 2 }}
       animate={
         flying
@@ -407,7 +428,7 @@ function EvidenceOnTable({
       }
       transition={flying ? { duration: 0.7, ease: [0.2, 0.8, 0.2, 1] } : { type: "spring", stiffness: 220, damping: 18, delay: flying ? 0 : 0.4 + index * 0.08 }}
       whileHover={{ y: -18, rotate: 0, scale: 1.08 }}
-      className={`group relative ${widths[ev.kind]} shrink-0 cursor-pointer outline-none ${shown ? "opacity-80" : ""}`}
+      className={`group relative ${widths[ev.kind]} shrink-0 cursor-pointer outline-none transition-[filter,opacity] disabled:cursor-wait disabled:opacity-50 ${shown ? "opacity-80" : ""}`}
       style={{ filter: active ? "drop-shadow(0 0 18px rgba(245,165,36,0.55))" : undefined }}
       aria-label={`${ev.code} ${ev.title}`}
     >

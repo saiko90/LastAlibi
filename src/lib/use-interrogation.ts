@@ -62,7 +62,7 @@ export function useInterrogation({ caseId, maxSeconds, videoRef, audioRef, selfR
     };
     add("confession", "visit", /\b(i went (up )?(to see him|there|up)|i drove up|i was (up )?there|went to (the cabin|see him)|i went to his)\b/);
     add("confession", "saw_uncle", /\b(he was alive|i saw him|i went to see him|we argued|yelling at me)\b/);
-    add("confession", "watch", /\b(i took the watch|took (his|the) watch|that'?s mine|i pawned|pawned it|grabbed (it|the watch))\b/);
+    add("confession", "watch", /\b(i took (it|the watch|his watch)|took (his|the) watch|i stole|grabbed (it|the watch)|wasn'?t a gift|not a gift)\b/);
     add("confession", "debts", /\b(i owe|my debts?|poker|in debt|owe (some )?people)\b/);
     add("clue", "white_van", /\bwhite van\b/);
     add("clue", "sandra_money", /\b(bank paperwork|paperwork|numbers don'?t add up|his accounts?)\b/);
