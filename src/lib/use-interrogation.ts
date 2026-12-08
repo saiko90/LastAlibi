@@ -51,11 +51,41 @@ export function useInterrogation({ caseId, maxSeconds, videoRef, audioRef, selfR
   const buffers = useRef<{ detective: string; suspect: string }>({ detective: "", suspect: "" });
   const eventTypes = useRef<Set<string>>(new Set());
 
-  const flush = useCallback((who: "detective" | "suspect", finalText?: string) => {
-    const text = (finalText ?? buffers.current[who]).trim();
-    buffers.current[who] = "";
-    if (text) transcript.current.push({ who, text, at: Date.now() });
+  // The persona does not reliably call the tools, so we also detect
+  // admissions and leads in what the suspect actually says.
+  const detect = useCallback((text: string) => {
+    const t = text.toLowerCase();
+    const found: RoomEvent[] = [];
+    const at = Date.now();
+    const add = (kind: "confession" | "clue", code: string, re: RegExp) => {
+      if (re.test(t)) found.push({ kind, code, at });
+    };
+    add("confession", "visit", /\b(i went (up )?(to see him|there|up)|i drove up|i was (up )?there|went to (the cabin|see him)|i went to his)\b/);
+    add("confession", "saw_uncle", /\b(he was alive|i saw him|i went to see him|we argued|yelling at me)\b/);
+    add("confession", "watch", /\b(i took the watch|took (his|the) watch|that'?s mine|i pawned|pawned it|grabbed (it|the watch))\b/);
+    add("confession", "debts", /\b(i owe|my debts?|poker|in debt|owe (some )?people)\b/);
+    add("clue", "white_van", /\bwhite van\b/);
+    add("clue", "sandra_money", /\b(bank paperwork|paperwork|numbers don'?t add up|his accounts?)\b/);
+    if (!found.length) return;
+    setEvents((e) => {
+      const next = [...e];
+      for (const f of found) {
+        if (!next.some((x) => x.kind === f.kind && "code" in x && "code" in f && x.code === f.code)) next.push(f);
+      }
+      return next;
+    });
   }, []);
+
+  const flush = useCallback(
+    (who: "detective" | "suspect", finalText?: string) => {
+      const text = (finalText ?? buffers.current[who]).trim();
+      buffers.current[who] = "";
+      if (!text) return;
+      transcript.current.push({ who, text, at: Date.now() });
+      if (who === "suspect") detect(text);
+    },
+    [detect],
+  );
 
   const note = useCallback((text: string) => {
     transcript.current.push({ who: "system", text, at: Date.now() });
@@ -202,6 +232,9 @@ export function useInterrogation({ caseId, maxSeconds, videoRef, audioRef, selfR
               const t = typeof event.transcript === "string" ? event.transcript : typeof event.text === "string" ? event.text : undefined;
               flush(who, t);
             }
+          }
+          if ((type === "session.output_audio.done" || type === "response.done") && buffers.current.suspect) {
+            flush("suspect");
           }
           if (type === "session.started") {
             started.current = true;

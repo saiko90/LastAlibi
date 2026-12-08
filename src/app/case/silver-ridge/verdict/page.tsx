@@ -34,7 +34,7 @@ export default function VerdictPage() {
   const share = () => {
     if (!choice) return;
     const squares = c.confessions.map((cf) => (game?.confessions.includes(cf.code) ? "🟥" : "⬛")).join("");
-    const text = `LAST ALIBI · Case #${c.number}\n${choice.stamp} ${choice.tone === "gold" ? "🏆" : choice.tone === "red" ? "⚖️❌" : "🔍"}\nLies cracked ${squares}\nScore ${total}\nCan you crack him?`;
+    const text = `LAST ALIBI · Case #${c.number}\n${choice.stamp} ${choice.tone === "gold" ? "🏆" : choice.tone === "red" ? "⚖️❌" : "🔍"}\nLies cracked ${squares}\nScore ${total}\nCan you crack her?`;
     navigator.clipboard?.writeText(text).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
