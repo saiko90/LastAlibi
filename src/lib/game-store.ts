@@ -75,3 +75,28 @@ export function setLastVerdict(verdict: string) {
     /* ignore */
   }
 }
+
+export type TestFlags = { rehearsal: boolean; minutes: number | null };
+
+/**
+ * Test options from the URL (?rehearsal=1, ?minutes=3), remembered for the tab
+ * so they survive navigation. ?rehearsal=0 or ?minutes=0 clears them.
+ */
+export function getTestFlags(): TestFlags {
+  const flags: TestFlags = { rehearsal: false, minutes: null };
+  if (typeof window === "undefined") return flags;
+  try {
+    const q = new URLSearchParams(window.location.search);
+    if (q.has("rehearsal")) sessionStorage.setItem("lastalibi:rehearsal", q.get("rehearsal") === "1" ? "1" : "0");
+    if (q.has("minutes")) {
+      const m = Math.round(Number(q.get("minutes")));
+      sessionStorage.setItem("lastalibi:minutes", m >= 1 && m <= 10 ? String(m) : "");
+    }
+    flags.rehearsal = sessionStorage.getItem("lastalibi:rehearsal") === "1";
+    const m = Number(sessionStorage.getItem("lastalibi:minutes"));
+    flags.minutes = m >= 1 && m <= 10 ? m : null;
+  } catch {
+    /* ignore */
+  }
+  return flags;
+}

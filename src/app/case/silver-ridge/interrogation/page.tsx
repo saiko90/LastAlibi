@@ -7,7 +7,7 @@ import { Dust, Lamp } from "@/components/atmosphere";
 import { EvidenceArt } from "@/components/evidence-art";
 import { Silhouette } from "@/components/portraits";
 import { silverRidge as c, type Evidence } from "@/lib/cases/silver-ridge";
-import { hasConsent, saveGame } from "@/lib/game-store";
+import { getTestFlags, hasConsent, saveGame, type TestFlags } from "@/lib/game-store";
 import { useInterrogation, type Phase } from "@/lib/use-interrogation";
 import { SoundToggle, useSoundScene } from "@/components/sound-toggle";
 import { sound } from "@/lib/sound";
@@ -23,13 +23,30 @@ export default function Interrogation() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const selfRef = useRef<HTMLVideoElement>(null);
 
-  const room = useInterrogation({ caseId: c.id, maxSeconds: c.durationSeconds, videoRef, audioRef, selfRef });
+  // test options: ?rehearsal=1 (free, no API) and ?minutes=3 (short live test)
+  const [flags, setFlags] = useState<TestFlags | null>(null);
+  const duration = (flags?.minutes ?? c.durationSeconds / 60) * 60;
+
+  const room = useInterrogation({
+    caseId: c.id,
+    maxSeconds: duration,
+    videoRef,
+    audioRef,
+    selfRef,
+    enabled: flags !== null && !flags.rehearsal,
+  });
 
   const [shown, setShown] = useState<string[]>([]);
   const [selected, setSelected] = useState<Evidence | null>(null);
   const [flying, setFlying] = useState<string | null>(null);
   const [notebook, setNotebook] = useState(false);
-  const [secondsLeft, setSecondsLeft] = useState(c.durationSeconds);
+  const [secondsLeft, setSecondsLeft] = useState(duration);
+
+  useEffect(() => {
+    const f = getTestFlags();
+    setFlags(f);
+    if (f.minutes) setSecondsLeft(f.minutes * 60);
+  }, []);
   const startedAt = useRef(0);
   useSoundScene("room");
 
@@ -217,7 +234,13 @@ export default function Interrogation() {
       </div>
 
       {/* Start / status overlay */}
-      <StartOverlay phase={room.phase} message={room.message} onStart={room.start} onVerdict={goVerdict} />
+      <StartOverlay
+        phase={room.phase}
+        message={room.message}
+        onStart={flags?.rehearsal ? room.rehearse : room.start}
+        onVerdict={goVerdict}
+        testLabel={flags?.rehearsal ? "Rehearsal · free · no live suspect" : flags?.minutes ? `Short test · ${flags.minutes} min` : null}
+      />
     </main>
   );
 }
@@ -627,11 +650,13 @@ function StartOverlay({
   message,
   onStart,
   onVerdict,
+  testLabel,
 }: {
   phase: Phase;
   message: string | null;
   onStart: () => void;
   onVerdict: () => void;
+  testLabel?: string | null;
 }) {
   const [dismissOffline, setDismissOffline] = useState(false);
   const visible = phase === "idle" || phase === "error" || (phase === "offline" && !dismissOffline) || phase === "ended";
@@ -669,6 +694,11 @@ function StartOverlay({
                 <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-500">
                   The suspect is an AI actor · 18+
                 </p>
+                {testLabel && (
+                  <p className="mt-3 inline-block border border-mint/50 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.25em] text-mint">
+                    {testLabel}
+                  </p>
+                )}
               </>
             )}
             {(phase === "error" || phase === "offline") && (

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Dust, Lamp, Rain } from "@/components/atmosphere";
 import { ConsentGate } from "@/components/consent-gate";
-import { hasConsent, setConsent } from "@/lib/game-store";
+import { getTestFlags, hasConsent, setConsent } from "@/lib/game-store";
 import { silverRidge } from "@/lib/cases/silver-ridge";
 import { useSoundScene } from "@/components/sound-toggle";
 import { sound } from "@/lib/sound";
@@ -23,6 +23,9 @@ export default function Home() {
   const router = useRouter();
   const [gate, setGate] = useState(false);
   useSoundScene("street");
+  useEffect(() => {
+    getTestFlags();
+  }, []);
 
   // neon title crackle, in sync with .neon-flicker (5 s: dips at 20%, 24%, 55%)
   useEffect(() => {

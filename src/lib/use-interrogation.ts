@@ -28,9 +28,11 @@ type Options = {
   videoRef: React.RefObject<HTMLVideoElement | null>;
   audioRef: React.RefObject<HTMLAudioElement | null>;
   selfRef: React.RefObject<HTMLVideoElement | null>;
+  /** false = never touch the API (rehearsal, or options not read yet) */
+  enabled?: boolean;
 };
 
-export function useInterrogation({ caseId, maxSeconds, videoRef, audioRef, selfRef }: Options) {
+export function useInterrogation({ caseId, maxSeconds, videoRef, audioRef, selfRef, enabled = true }: Options) {
   const conv = useRef<Conversation | null>(null);
   const started = useRef(false); // session.started received
   const presented = useRef(false); // avatar-presented received
@@ -114,6 +116,7 @@ export function useInterrogation({ caseId, maxSeconds, videoRef, audioRef, selfR
 
   // Create the conversation once, client side only.
   useEffect(() => {
+    if (!enabled) return;
     let disposed = false;
     const unsubs: Array<() => void> = [];
 
@@ -216,7 +219,12 @@ export function useInterrogation({ caseId, maxSeconds, videoRef, audioRef, selfR
       void conv.current?.disconnect().catch(() => {});
       conv.current = null;
     };
-  }, [caseId, maxSeconds, attachTracks, maybeGreet, handleTool, flush]);
+  }, [enabled, caseId, maxSeconds, attachTracks, maybeGreet, handleTool, flush]);
+
+  const rehearse = useCallback(() => {
+    setMessage("Rehearsal mode: no live suspect, no API minutes used.");
+    setPhase("offline");
+  }, []);
 
   const start = useCallback(async () => {
     const c = conv.current;
@@ -310,6 +318,7 @@ export function useInterrogation({ caseId, maxSeconds, videoRef, audioRef, selfR
 
   return {
     getTranscript,
+    rehearse,
     phase,
     queue,
     message,

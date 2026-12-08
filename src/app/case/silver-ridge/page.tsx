@@ -9,7 +9,7 @@ import { EvidenceArt } from "@/components/evidence-art";
 import { Silhouette } from "@/components/portraits";
 import { Typewriter } from "@/components/typewriter";
 import { silverRidge as c } from "@/lib/cases/silver-ridge";
-import { hasConsent } from "@/lib/game-store";
+import { getTestFlags, hasConsent } from "@/lib/game-store";
 import { useSoundScene } from "@/components/sound-toggle";
 import { sound } from "@/lib/sound";
 
@@ -20,6 +20,7 @@ export default function Briefing() {
   useSoundScene("briefing");
   useEffect(() => {
     if (!hasConsent()) router.replace("/");
+    getTestFlags();
     sound().paper();
     const t = setTimeout(() => sound().stamp(), 1500);
     return () => clearTimeout(t);
